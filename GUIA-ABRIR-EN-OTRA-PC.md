@@ -155,9 +155,9 @@ El script crea:
 
 - Base `Veterinaria_SaludAnimal`
 - 14 tablas
-- 36 procedimientos almacenados
-- Datos de ejemplo: 3 clientes, 3 mascotas, 1 cita, 2 veterinarios,
-  6 servicios y 3 usuarios
+- 42 procedimientos almacenados
+- Datos de ejemplo: 5 clientes, 5 mascotas, 14 citas, 12 veterinarios,
+  8 servicios, 14 usuarios y 63 bloques de guardia
 
 Es seguro ejecutarlo varias veces: **no borra datos**.
 
@@ -177,7 +177,7 @@ USE Veterinaria_SaludAnimal;
 SELECT COUNT(*) AS Clientes FROM dbo.CLIENTE;
 ```
 
-En una base nueva deben aparecer **3 clientes**.
+En una base nueva deben aparecer **5 clientes**.
 
 ---
 
@@ -292,7 +292,12 @@ http://localhost:5173
 | --- | --- | --- |
 | Administrador | `admin` | `Admin123!` |
 | Recepcion | `recepcion` | `Recepc123!` |
-| Veterinario | `veterinario` | `Vet123!` |
+| Veterinario (ejemplo Central) | `vet.maria` | `Maria2026!` |
+
+> La tabla completa de los 12 veterinarios, con su clinica y area, esta en
+> [README.md](README.md#roles-y-credenciales-de-prueba). Si el boton de cuenta
+> demo del login autocompleta una contrasena antigua de Recepcion, borrar ese
+> valor y escribir `Recepc123!` manualmente.
 
 5. **Panel interno:** clientes, pacientes, citas, mensajes y expediente.
 6. **Mensajes:** boton para simular un mensaje de WhatsApp.

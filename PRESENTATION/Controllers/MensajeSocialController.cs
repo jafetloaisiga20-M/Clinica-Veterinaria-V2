@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace PRESENTATION.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador,Recepcion")]
     [Route("api/[controller]")]
     [ApiController]
     public class MensajeSocialController : ControllerBase
@@ -35,7 +36,6 @@ namespace PRESENTATION.Controllers
         }
 
         // Crear un lead manualmente (simula un mensaje recibido).
-        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> Crear(MensajeSocialDTOs dto)
         {
@@ -70,7 +70,9 @@ namespace PRESENTATION.Controllers
             return Unauthorized();
         }
 
-        // Recepcion de mensajes de WhatsApp.
+        // Recepcion de mensajes de WhatsApp y agendamiento real.
+        // Acepta el formato de Meta (entry/changes/messages) y, para pruebas
+        // locales, un cuerpo directo { "from": "...", "text": "..." }.
         [AllowAnonymous]
         [HttpPost("webhooks/whatsapp")]
         public async Task<IActionResult> RecibirWhatsApp()
@@ -82,6 +84,8 @@ namespace PRESENTATION.Controllers
             var signature = Request.Headers["X-Hub-Signature-256"].ToString();
             if (!string.IsNullOrEmpty(secret) && !ValidarFirma(body, signature, secret))
                 return Unauthorized();
+
+            var respuestas = new List<WhatsAppRespuestaDTOs>();
 
             try
             {
@@ -104,26 +108,50 @@ namespace PRESENTATION.Controllers
 
                                 if (!string.IsNullOrWhiteSpace(from) && !string.IsNullOrWhiteSpace(texto))
                                 {
-                                    await _service.Nuevo(new MensajeSocialDTOs
-                                    {
-                                        CANAL = "WhatsApp",
-                                        REMITENTE = from!,
-                                        TEXTO = texto!,
-                                        FECHA_RECEPCION = DateTime.UtcNow,
-                                        ESTADO = Clasificar(texto!)
-                                    });
+                                    respuestas.Add(await _service.ProcesarWhatsAppAsync(from!, texto!));
                                 }
                             }
                         }
                     }
                 }
+                else
+                {
+                    // Modo de prueba local sin el sobre de Meta.
+                    string? from = ObtenerPropiedadTexto(doc.RootElement, "from", "remitente");
+                    string? texto = ObtenerPropiedadTexto(doc.RootElement, "text", "texto", "mensaje");
+                    if (!string.IsNullOrWhiteSpace(from) && !string.IsNullOrWhiteSpace(texto))
+                    {
+                        respuestas.Add(await _service.ProcesarWhatsAppAsync(from!, texto!));
+                    }
+                }
             }
             catch
             {
-                // Meta reintenta si no responde 200; se registra y se responde OK para evitar bucles.
+                // Meta reintenta si no responde 200; se responde OK para evitar bucles.
             }
 
-            return Ok();
+            if (respuestas.Count == 0)
+                return Ok(new { ok = true, msj = "Webhook recibido." });
+
+            object respuesta = respuestas.Count == 1
+                ? respuestas[0]
+                : new { respuestas };
+
+            return Ok(respuesta);
+        }
+
+        private static string? ObtenerPropiedadTexto(JsonElement root, params string[] nombres)
+        {
+            foreach (var nombre in nombres)
+            {
+                if (!root.TryGetProperty(nombre, out var valor))
+                    continue;
+
+                if (valor.ValueKind == JsonValueKind.String)
+                    return valor.GetString();
+            }
+
+            return null;
         }
 
         // Recepcion de mensajes de Facebook Messenger.

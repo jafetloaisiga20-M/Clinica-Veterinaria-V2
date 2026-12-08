@@ -56,6 +56,40 @@ namespace INFRASTRUCTURE.Repository
             }
         }
 
+        public async Task<bool> ExisteCitaAsync(int idCita)
+        {
+            using var con = _dBconnecttionFactory.CreateConnection();
+            await con.OpenAsync();
+            using var cmd = new SqlCommand(
+                "SELECT COUNT(*) FROM dbo.CITA WHERE ID_CITAS = @ID_CITAS", con);
+            cmd.Parameters.Add(new SqlParameter("@ID_CITAS", idCita));
+            var result = await cmd.ExecuteScalarAsync();
+            return Convert.ToInt32(result) > 0;
+        }
+
+        public async Task<bool> CitaPertenecePacienteAsync(int idCita, int idPaciente)
+        {
+            using var con = _dBconnecttionFactory.CreateConnection();
+            await con.OpenAsync();
+            using var cmd = new SqlCommand(
+                "SELECT COUNT(*) FROM dbo.CITA WHERE ID_CITAS = @ID_CITAS AND ID_PACIENTE = @ID_PACIENTE", con);
+            cmd.Parameters.Add(new SqlParameter("@ID_CITAS", idCita));
+            cmd.Parameters.Add(new SqlParameter("@ID_PACIENTE", idPaciente));
+            var result = await cmd.ExecuteScalarAsync();
+            return Convert.ToInt32(result) > 0;
+        }
+
+        public async Task<bool> ExisteExpedienteParaCitaAsync(int idCita)
+        {
+            using var con = _dBconnecttionFactory.CreateConnection();
+            await con.OpenAsync();
+            using var cmd = new SqlCommand(
+                "SELECT COUNT(*) FROM dbo.EXPEDIENTE_MEDICO WHERE ID_CITAS = @ID_CITAS", con);
+            cmd.Parameters.Add(new SqlParameter("@ID_CITAS", idCita));
+            var result = await cmd.ExecuteScalarAsync();
+            return Convert.ToInt32(result) > 0;
+        }
+
         public async Task NuevoExpediente(ExpedienteMedico oExpediente)
         {
             using var con = _dBconnecttionFactory.CreateConnection();

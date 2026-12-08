@@ -14,14 +14,91 @@ const DEMO_ACCOUNTS = [
     role: 'Recepción',
     user: 'recepcion',
     pass: 'Recep123!',
-    hint: 'Citas, clientes y leads',
+    hint: 'Citas, clientes y facturación',
   },
   {
-    id: 'veterinario',
-    role: 'Veterinario',
-    user: 'veterinario',
-    pass: 'Vet123!',
-    hint: 'Pacientes y expedientes',
+    id: 'vet-maria',
+    role: 'Vet. Central · Medicina preventiva',
+    user: 'vet.maria',
+    pass: 'Maria2026!',
+    hint: 'Dra. Maria Lopez',
+  },
+  {
+    id: 'vet-carlos',
+    role: 'Vet. Central · Cirugía',
+    user: 'vet.carlos',
+    pass: 'Carlos2026!',
+    hint: 'Dr. Carlos Ruiz',
+  },
+  {
+    id: 'vet-ana',
+    role: 'Vet. Central · Dermatología',
+    user: 'vet.ana',
+    pass: 'Ana2026!',
+    hint: 'Dra. Ana Torres',
+  },
+  {
+    id: 'vet-pablo',
+    role: 'Vet. Central · Medicina interna',
+    user: 'vet.pablo',
+    pass: 'Pablo2026!',
+    hint: 'Dr. Pablo Herrera',
+  },
+  {
+    id: 'vet-luis',
+    role: 'Vet. Carretera Sur · Cardiología',
+    user: 'vet.luis',
+    pass: 'Luis2026!',
+    hint: 'Dr. Luis Mendoza',
+  },
+  {
+    id: 'vet-sofia',
+    role: 'Vet. Carretera Sur · Oftalmología',
+    user: 'vet.sofia',
+    pass: 'Sofia2026!',
+    hint: 'Dra. Sofia Ramirez',
+  },
+  {
+    id: 'vet-jorge',
+    role: 'Vet. Carretera Sur · Ortopedia',
+    user: 'vet.jorge',
+    pass: 'Jorge2026!',
+    hint: 'Dr. Jorge Castillo',
+  },
+  {
+    id: 'vet-valentina',
+    role: 'Vet. Carretera Sur · Imagen',
+    user: 'vet.valentina',
+    pass: 'Valentina2026!',
+    hint: 'Dra. Valentina Cruz',
+  },
+  {
+    id: 'vet-elena',
+    role: 'Vet. Norte · Medicina felina',
+    user: 'vet.elena',
+    pass: 'Elena2026!',
+    hint: 'Dra. Elena Vargas',
+  },
+  {
+    id: 'vet-roberto',
+    role: 'Vet. Norte · Medicina interna',
+    user: 'vet.roberto',
+    pass: 'Roberto2026!',
+    hint: 'Dr. Roberto Silva',
+  },
+  {
+    id: 'vet-andres',
+    role: 'Vet. Norte · Emergencias',
+    user: 'vet.andres',
+    pass: 'Andres2026!',
+    hint: 'Dr. Andres Molina',
+  },
+  {
+    id: 'vet-lucia',
+    role: 'Vet. Norte · Odontología',
+    user: 'vet.lucia',
+    pass: 'Lucia2026!',
+    hint: 'Dra. Lucia Rios',
   },
 ];
 
@@ -233,7 +310,7 @@ export default function LoginView({ onLogin, onBack, loggingIn, loginError, onCl
                   id="login-username"
                   type="text"
                   autoComplete="username"
-                  placeholder="Ej. admin, recepcion, veterinario"
+                  placeholder="Ej. admin, recepcion, vet.maria"
                   value={username}
                   onChange={handleUsernameChange}
                   onBlur={() => setTouched((prev) => ({ ...prev, username: true }))}

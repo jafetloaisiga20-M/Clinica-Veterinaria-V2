@@ -48,7 +48,7 @@ namespace INFRASTRUCTURE.Repository
             }
         }
 
-        public async Task NuevoServicio(Servicio oServicio)
+        public async Task<int> NuevoServicio(Servicio oServicio)
         {
             using var con = _dBconnecttionFactory.CreateConnection();
             await con.OpenAsync();
@@ -58,11 +58,12 @@ namespace INFRASTRUCTURE.Repository
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.Add(new SqlParameter("@NOMBRE", oServicio.NOMBRE_SERVICIO));
-                cmd.Parameters.Add(new SqlParameter("@CATEGORIA", oServicio.CATEGORIA));
-                cmd.Parameters.Add(new SqlParameter("@DESCRIPCION", oServicio.DESCRIPCION_DE_SERVICIO));
+                cmd.Parameters.Add(new SqlParameter("@CATEGORIA", (object?)oServicio.CATEGORIA ?? DBNull.Value));
+                cmd.Parameters.Add(new SqlParameter("@DESCRIPCION", (object?)oServicio.DESCRIPCION_DE_SERVICIO ?? DBNull.Value));
                 cmd.Parameters.Add(new SqlParameter("@PRECIO", oServicio.PRECIO));
 
-                await cmd.ExecuteNonQueryAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
             }
         }
 

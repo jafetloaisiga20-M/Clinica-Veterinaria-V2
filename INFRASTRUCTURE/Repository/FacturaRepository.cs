@@ -38,68 +38,71 @@ namespace INFRASTRUCTURE.Repository
                 {
                     while (await dr.ReadAsync())
                     {
-                        olist.Add(new Factura
-                        {
-                            ID_FACTURA = Convert.ToInt32(dr["ID_FACTURA"]),
-                            ID_CITA = Convert.ToInt32(dr["ID_CITA"]),
-                            ID_CLIENTE = Convert.ToInt32(dr["ID_CLIENTE"]),
-                            NUMERO_FACTURA = dr["NUMERO_FACTURA"].ToString(),
-                            TICKET_IMPRESO = Convert.ToBoolean(dr["TICKET_IMPRESO"]),
-                            FECHA_EMISION = Convert.ToDateTime(dr["FECHA_EMISION"]),
-                            SUBTOTAL = Convert.ToDecimal(dr["SUBTOTAL"]),
-                            IMPUESTOS = Convert.ToDecimal(dr["IMPUESTOS"]),
-                            TOTAL_PAGAR = Convert.ToDecimal(dr["TOTAL_PAGAR"]),
-                            METODO_PAGO = dr["METODO_PAGO"].ToString(),
-                            ESTADO_FACTURA = dr["ESTADO_FACTURA"].ToString()
-
-                        });
+                        olist.Add(MapearFactura(dr));
                     }
                 }
                 return olist;
             }
         }
 
-        public async Task NuevaFactura(Factura oFactura)
+        public async Task<Factura?> ObtenerFacturaAsync(int idFactura)
         {
             using var con = _dBconnecttionFactory.CreateConnection();
             await con.OpenAsync();
 
-            using (SqlCommand cmd = new SqlCommand("SP_NUEVA_FACTURA", con))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
+            using var cmd = new SqlCommand("SP_OBTENER_FACTURA", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add(new SqlParameter("@ID", idFactura));
 
-                cmd.Parameters.Add(new SqlParameter("@ID_CITA", oFactura.ID_CITA));
-                cmd.Parameters.Add(new SqlParameter("@ID_CLIENTE", oFactura.ID_CLIENTE));
-                cmd.Parameters.Add(new SqlParameter("@SUB_TOTAL", oFactura.SUBTOTAL));
-                cmd.Parameters.Add(new SqlParameter("@IMPUESTOS", oFactura.IMPUESTOS));
-                cmd.Parameters.Add(new SqlParameter("@TOTAL_PAGAR", oFactura.TOTAL_PAGAR));
-                cmd.Parameters.Add(new SqlParameter("@METODO_DE_PAGO", oFactura.METODO_PAGO));
+            using var dr = await cmd.ExecuteReaderAsync();
+            if (!await dr.ReadAsync())
+                return null;
 
-                await cmd.ExecuteNonQueryAsync();
-            }
+            return MapearFactura(dr);
         }
 
-
-        public Task EditarFactura(Factura oFactura)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task EliminarFactura(int id)
+        public async Task<Factura> EmitirFacturaAsync(int idCita, string? metodoPago)
         {
             using var con = _dBconnecttionFactory.CreateConnection();
             await con.OpenAsync();
 
-            using (SqlCommand cmd = new SqlCommand("SP_ANULAR_FACTURA", con))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
+            using var cmd = new SqlCommand("SP_EMITIR_FACTURA", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add(new SqlParameter("@ID_CITA", idCita));
+            cmd.Parameters.Add(new SqlParameter("@METODO_PAGO", (object?)metodoPago ?? DBNull.Value));
 
-                cmd.Parameters.Add(new SqlParameter("@ID", id));
+            using var dr = await cmd.ExecuteReaderAsync();
+            if (!await dr.ReadAsync())
+                throw new InvalidOperationException("No se pudo emitir la factura.");
 
-                await cmd.ExecuteNonQueryAsync();
-            }
+            return MapearFactura(dr);
         }
-        
 
+        private static Factura MapearFactura(SqlDataReader dr)
+        {
+            return new Factura
+            {
+                ID_FACTURA = Convert.ToInt32(dr["ID_FACTURA"]),
+                ID_CITA = Convert.ToInt32(dr["ID_CITA"]),
+                ID_CLIENTE = Convert.ToInt32(dr["ID_CLIENTE"]),
+                ID_SUCURSAL = Convert.ToInt32(dr["ID_SUCURSAL"]),
+                ID_PACIENTE = Convert.ToInt32(dr["ID_PACIENTE"]),
+                NUMERO_FACTURA = dr["NUMERO_FACTURA"] == DBNull.Value ? null : dr["NUMERO_FACTURA"].ToString(),
+                TICKET_IMPRESO = Convert.ToBoolean(dr["TICKET_IMPRESO"]),
+                FECHA_EMISION = Convert.ToDateTime(dr["FECHA_EMISION"]),
+                SUBTOTAL = Convert.ToDecimal(dr["SUBTOTAL"]),
+                IMPUESTOS = Convert.ToDecimal(dr["IMPUESTOS"]),
+                TOTAL_PAGAR = Convert.ToDecimal(dr["TOTAL_PAGAR"]),
+                METODO_PAGO = dr["METODO_PAGO"] == DBNull.Value ? null : dr["METODO_PAGO"].ToString(),
+                ESTADO_FACTURA = dr["ESTADO_FACTURA"].ToString(),
+                NOMBRE_CLIENTE = dr["NOMBRE_CLIENTE"].ToString(),
+                NOMBRE_SUCURSAL = dr["NOMBRE_SUCURSAL"].ToString(),
+                NOMBRE_PACIENTE = dr["NOMBRE_PACIENTE"].ToString(),
+                ESPECIE = dr["ESPECIE"] == DBNull.Value ? null : dr["ESPECIE"].ToString(),
+                RAZA = dr["RAZA"] == DBNull.Value ? null : dr["RAZA"].ToString(),
+                NOMBRE_VETERINARIO = dr["NOMBRE_VETERINARIO"].ToString(),
+                FECHA_HORA_CITA = Convert.ToDateTime(dr["FECHA_HORA_CITA"])
+            };
+        }
     }
 }

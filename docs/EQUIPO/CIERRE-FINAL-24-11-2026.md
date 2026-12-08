@@ -1,5 +1,11 @@
 # Cierre final - Salud Animal (24/11/2026)
 
+> **Documento historico:** este cierre describe el estado del 24/11/2026. La
+> Fase 4 se cerro despues con 3 clinicas, 12 veterinarios y 63 guardias. El
+> estado vigente, las credenciales actuales y los conteos finales estan en
+> [README.md](../../README.md) y
+> [docs/RESUMEN-CAMBIOS-4-FASES.md](../RESUMEN-CAMBIOS-4-FASES.md).
+
 **Para:** Alfredo, Jean, Angeles y Julie
 **De:** Yeskel (infraestructura y DevOps)
 **Objetivo:** Dejar el sistema listo para mostrar el miercoles, compartir por Drive
@@ -29,8 +35,10 @@ Compila sin errores, pasa el smoke test (4/4) y tiene datos de ejemplo limpios:
 - `UseHsts()` en produccion.
 - **Autenticacion JWT** con roles (Administrador, Veterinario, Recepcion, Cliente).
 - Endpoints protegidos con `[Authorize]`; login en `/api/Auth/Login`.
-- Usuarios de prueba: admin/Admin123!, recepcion/Recep123!, veterinario/Vet123!
-- Passwords con bcrypt (ya no `PENDIENTE_DE_HASH`).
+- Usuarios de prueba vigentes: admin/Admin123!, recepcion/Recepc123!,
+  vet.maria/Maria2026! (la cuenta generica de veterinario fue reemplazada por
+  12 cuentas individuales).
+- Passwords con bcrypt (hash pendiente resuelto).
 - Controladores: Cliente, Paciente, Citas, MensajeSocial, Expediente, Enmienda, Auth.
 - Expediente clinico inmutable: solo crear y agregar enmiendas (no editar/eliminar).
 - Webhooks de WhatsApp y Facebook con validacion de firma HMAC.
@@ -80,7 +88,7 @@ npm run dev
 - Frontend: http://localhost:5173
 - API: http://localhost:5000
 - Health: http://localhost:5000/health
-- Login: admin/Admin123!, recepcion/Recep123!, veterinario/Vet123!
+- Login: admin/Admin123!, recepcion/Recepc123!, vet.maria/Maria2026!
 - Smoke test: `.\scripts\smoke-test.ps1 -BaseUrl "http://localhost:5000"`
 
 ## 4. Como probar redes sociales en local (sin Meta)

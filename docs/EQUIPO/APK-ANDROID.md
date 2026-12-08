@@ -266,7 +266,12 @@ campo `database` sea `ok`.
    | --- | --- | --- |
    | Administrador | `admin` | `Admin123!` |
    | Recepcion | `recepcion` | `Recepc123!` |
-   | Veterinario | `veterinario` | `Vet123!` |
+   | Veterinario (ejemplo Central) | `vet.maria` | `Maria2026!` |
+
+   > La tabla completa de los 12 veterinarios esta en
+   > [README.md](../../README.md#roles-y-credenciales-de-prueba). Si el boton
+   > de cuenta demo del login autocompleta una contrasena antigua de Recepcion,
+   > borrar ese valor y escribir `Recepc123!` manualmente.
 
 3. Crear un cliente, una mascota o una cita desde el telefono.
 4. Abrir el sistema en la PC, o SSMS, y comprobar el registro.

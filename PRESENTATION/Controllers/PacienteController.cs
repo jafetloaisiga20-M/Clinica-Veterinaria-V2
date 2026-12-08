@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace PRESENTATION.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador,Recepcion,Veterinario")]
     [Route("api/[controller]")]
     [ApiController]
     public class PacienteController : ControllerBase
@@ -26,26 +26,25 @@ namespace PRESENTATION.Controllers
                 var li = await _services.ListarPaciente();
                 return Ok(li);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, "Error interno del servidor.");
             }
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "Administrador,Recepcion")]
         [HttpPost("NuevaCita")]
         public async Task<IActionResult> NuevoPaciente(PacienteDTOs dTOs)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             try
             {
-                if (!ModelState.IsValid)
-                {
-                    return BadRequest(new { msj = "papi nada llore mejor" });
-                }
                 var id = await _services.NuevoPaciente(dTOs);
                 return StatusCode(201, new { id, msj = "Paciente agregado correctamente." });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, "Error interno del servidor.");
             }

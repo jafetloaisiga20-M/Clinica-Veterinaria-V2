@@ -7,14 +7,21 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.IdentityModel.Tokens;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // CORS: en local se permite Vite por defecto. En producción se define con la
 // variable de entorno Cors__AllowedOrigins (lista separada por comas).
+// AllowLanOrigins habilita, además de la lista exacta, orígenes de la red local
+// (RFC1918, loopback, nombres de equipo y *.local) en el puerto de Vite.
+// No se usa "*": para producción se puede desactivar con Cors__AllowLanOrigins=false.
 var allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? "http://localhost:5173")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+var allowLanOrigins = builder.Configuration.GetValue("Cors:AllowLanOrigins", true);
+var lanPort = builder.Configuration.GetValue("Cors:LanPort", 5173);
 
 builder.Services.AddCors(options =>
 {
@@ -26,7 +33,11 @@ builder.Services.AddCors(options =>
         }
         else
         {
-            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+            policy.SetIsOriginAllowed(origin =>
+                    allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase) ||
+                    (allowLanOrigins && EsOrigenLan(origin, lanPort)))
+                .AllowAnyHeader()
+                .AllowAnyMethod();
         }
     });
 });
@@ -53,6 +64,8 @@ var jwtKey = builder.Configuration["Jwt:Key"] ?? "dev-secret-key-change-in-produ
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Mantiene el mapeo de "role" al ClaimTypes.Role que usa [Authorize(Roles = "...")].
+        options.MapInboundClaims = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -81,6 +94,9 @@ builder.Services.AddSingleton(new DBconnecctionFactory(connectionString));
 //citas
 builder.Services.AddScoped<ICitasRepository, CitasRepository>();
 builder.Services.AddScoped<CitasServices>();
+//reserva publica transaccional (cliente + paciente + cita)
+builder.Services.AddScoped<IReservaPublicaRepository, ReservaPublicaRepository>();
+builder.Services.AddScoped<ReservaPublicaServices>();
 //clientes
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<ClienteServices>();
@@ -191,3 +207,49 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+static bool EsOrigenLan(string origin, int puertoPermitido)
+{
+    if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+        return false;
+    if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        return false;
+    if (uri.Port != puertoPermitido)
+        return false;
+    return EsHostLan(uri.Host);
+}
+
+static bool EsHostLan(string host)
+{
+    if (string.IsNullOrWhiteSpace(host))
+        return false;
+    if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        return true;
+
+    var cleanHost = host.Trim('[', ']');
+    if (IPAddress.TryParse(cleanHost, out var ip))
+    {
+        if (IPAddress.IsLoopback(ip))
+            return true;
+
+        if (ip.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var bytes = ip.GetAddressBytes();
+            return bytes[0] == 10
+                || (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+                || (bytes[0] == 192 && bytes[1] == 168)
+                || (bytes[0] == 169 && bytes[1] == 254);
+        }
+
+        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            var bytes = ip.GetAddressBytes();
+            return ip.IsIPv6LinkLocal || (bytes[0] & 0xFE) == 0xFC;
+        }
+
+        return false;
+    }
+
+    // Nombres de equipo de la LAN (sin dominio público) o mDNS .local.
+    return !host.Contains('.') || host.EndsWith(".local", StringComparison.OrdinalIgnoreCase);
+}

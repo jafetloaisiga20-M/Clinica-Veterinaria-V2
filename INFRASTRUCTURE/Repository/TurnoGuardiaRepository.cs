@@ -18,7 +18,7 @@ namespace INFRASTRUCTURE.Repository
             _dBconnecttionFactory = dbconnecttionFactory;
         }
 
-        public async Task<IEnumerable<TurnoGuardia>> ListarTurnoAsync()
+        public async Task<IEnumerable<TurnoGuardia>> ListarTurnoAsync(int? idSucursal = null)
         {
             var olist = new List<TurnoGuardia>();
             using var con = _dBconnecttionFactory.CreateConnection();
@@ -27,6 +27,8 @@ namespace INFRASTRUCTURE.Repository
             using (SqlCommand cmd = new SqlCommand("SP_LISTAR_GUARDIA", con))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add(new SqlParameter("@ID_SUCURSAL", (object?)idSucursal ?? DBNull.Value));
+
                 using (SqlDataReader dr = await cmd.ExecuteReaderAsync())
                 {
                     while (await dr.ReadAsync())
@@ -35,10 +37,13 @@ namespace INFRASTRUCTURE.Repository
                         {
                             ID_TURNO = Convert.ToInt32(dr["ID_TURNO"]),
                             ID_VETERINARIO = Convert.ToInt32(dr["ID_VETERINARIO"]),
+                            NOMBRE_VETERINARIO = dr["NOMBRE_VETERINARIO"].ToString(),
+                            ID_SUCURSAL = Convert.ToInt32(dr["ID_SUCURSAL"]),
+                            NOMBRE_SUCURSAL = dr["NOMBRE_SUCURSAL"].ToString(),
                             FECHA = Convert.ToDateTime(dr["FECHA"]),
                             HORA_INICIO = TimeOnly.FromTimeSpan((TimeSpan)dr["HORA_INICIO"]),
                             HORA_FIN = TimeOnly.FromTimeSpan((TimeSpan)dr["HORA_FIN"]),
-                            Estado = dr["Estado"].ToString()
+                            Estado = dr["ESTADO"].ToString()
                         });
                     }
                 }

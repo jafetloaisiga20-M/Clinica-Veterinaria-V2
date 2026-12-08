@@ -32,28 +32,36 @@ namespace APLICATION.Servicios
         }
 
         //insertar ---------------------------------------------------------------------
-        public async Task NuevaServicio(ServicioDTOs Ser)
+        public async Task<int> NuevaServicio(ServicioDTOs Ser)
         {
+            ValidarServicio(Ser, requiereId: false);
+
             var oServicio = new Servicio
             {
-                NOMBRE_SERVICIO = Ser.NOMBRE_SERVICIO,
-                CATEGORIA = Ser.CATEGORIA,
-                DESCRIPCION_DE_SERVICIO = Ser.DESCRIPCION_DE_SERVICIO,
+                NOMBRE_SERVICIO = Ser.NOMBRE_SERVICIO!.Trim(),
+                CATEGORIA = string.IsNullOrWhiteSpace(Ser.CATEGORIA) ? null : Ser.CATEGORIA.Trim(),
+                DESCRIPCION_DE_SERVICIO = string.IsNullOrWhiteSpace(Ser.DESCRIPCION_DE_SERVICIO)
+                    ? null
+                    : Ser.DESCRIPCION_DE_SERVICIO.Trim(),
                 PRECIO = Ser.PRECIO,
-                ESTADO = Ser.ESTADO
+                ESTADO = "Activo"
             };
-            await _repository.NuevoServicio(oServicio);
+            return await _repository.NuevoServicio(oServicio);
         }
 
         //Editar ---------------------------------------------------------------------
         public async Task EditarServicio(ServicioDTOs Ser)
         {
+            ValidarServicio(Ser, requiereId: true);
+
             var oServicio = new Servicio
             {
                 ID_SERVICIO = Ser.ID_SERVICIO,
-                NOMBRE_SERVICIO = Ser.NOMBRE_SERVICIO,
-                CATEGORIA = Ser.CATEGORIA,
-                DESCRIPCION_DE_SERVICIO = Ser.DESCRIPCION_DE_SERVICIO,
+                NOMBRE_SERVICIO = Ser.NOMBRE_SERVICIO!.Trim(),
+                CATEGORIA = string.IsNullOrWhiteSpace(Ser.CATEGORIA) ? null : Ser.CATEGORIA.Trim(),
+                DESCRIPCION_DE_SERVICIO = string.IsNullOrWhiteSpace(Ser.DESCRIPCION_DE_SERVICIO)
+                    ? null
+                    : Ser.DESCRIPCION_DE_SERVICIO.Trim(),
                 PRECIO = Ser.PRECIO,
                 ESTADO = Ser.ESTADO
             };
@@ -64,6 +72,18 @@ namespace APLICATION.Servicios
         public async Task ELiminarServicio(int id)
         {
             await _repository.EliminaServicio(id);
+        }
+
+        private static void ValidarServicio(ServicioDTOs Ser, bool requiereId)
+        {
+            if (requiereId && Ser.ID_SERVICIO <= 0)
+                throw new ArgumentException("El servicio es obligatorio.");
+
+            if (string.IsNullOrWhiteSpace(Ser.NOMBRE_SERVICIO))
+                throw new ArgumentException("El nombre del servicio es obligatorio.");
+
+            if (Ser.PRECIO < 0)
+                throw new ArgumentException("El precio no puede ser negativo.");
         }
     }
 }

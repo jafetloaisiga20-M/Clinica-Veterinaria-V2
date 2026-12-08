@@ -23,9 +23,10 @@ namespace INFRASTRUCTURE.Repository
             var list = new List<MensajeSocial>();
             using var con = _factory.CreateConnection();
             await con.OpenAsync();
-            using var cmd = new SqlCommand(
-                "SELECT ID_MENSAJE, CANAL, REMITENTE, TEXTO, FECHA_RECEPCION, ESTADO, ID_CITA FROM dbo.MENSAJE_SOCIAL ORDER BY FECHA_RECEPCION DESC",
-                con);
+            using var cmd = new SqlCommand("SP_LISTAR_MENSAJE_SOCIAL", con)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
             using var dr = await cmd.ExecuteReaderAsync();
             while (await dr.ReadAsync())
             {
@@ -47,18 +48,16 @@ namespace INFRASTRUCTURE.Repository
         {
             using var con = _factory.CreateConnection();
             await con.OpenAsync();
-            using var cmd = new SqlCommand(
-                "INSERT INTO dbo.MENSAJE_SOCIAL (CANAL, REMITENTE, TEXTO, FECHA_RECEPCION, ESTADO, ID_CITA) " +
-                "VALUES (@CANAL, @REMITENTE, @TEXTO, @FECHA, @ESTADO, @ID_CITA)", con);
+            using var cmd = new SqlCommand("SP_NUEVO_MENSAJE_SOCIAL", con)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
             cmd.Parameters.Add(new SqlParameter("@CANAL", mensaje.CANAL));
             cmd.Parameters.Add(new SqlParameter("@REMITENTE", mensaje.REMITENTE));
             cmd.Parameters.Add(new SqlParameter("@TEXTO", mensaje.TEXTO));
             cmd.Parameters.Add(new SqlParameter("@FECHA", mensaje.FECHA_RECEPCION));
             cmd.Parameters.Add(new SqlParameter("@ESTADO", mensaje.ESTADO));
-            if (mensaje.ID_CITA.HasValue)
-                cmd.Parameters.Add(new SqlParameter("@ID_CITA", mensaje.ID_CITA.Value));
-            else
-                cmd.Parameters.Add(new SqlParameter("@ID_CITA", DBNull.Value));
+            cmd.Parameters.Add(new SqlParameter("@ID_CITA", (object?)mensaje.ID_CITA ?? DBNull.Value));
             await cmd.ExecuteNonQueryAsync();
         }
 
@@ -66,13 +65,12 @@ namespace INFRASTRUCTURE.Repository
         {
             using var con = _factory.CreateConnection();
             await con.OpenAsync();
-            using var cmd = new SqlCommand(
-                "UPDATE dbo.MENSAJE_SOCIAL SET ESTADO = N'Atendido', ID_CITA = @ID_CITA WHERE ID_MENSAJE = @ID", con);
+            using var cmd = new SqlCommand("SP_MARCAR_MENSAJE_ATENDIDO", con)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
             cmd.Parameters.Add(new SqlParameter("@ID", id));
-            if (idCita.HasValue)
-                cmd.Parameters.Add(new SqlParameter("@ID_CITA", idCita.Value));
-            else
-                cmd.Parameters.Add(new SqlParameter("@ID_CITA", DBNull.Value));
+            cmd.Parameters.Add(new SqlParameter("@ID_CITA", (object?)idCita ?? DBNull.Value));
             await cmd.ExecuteNonQueryAsync();
         }
     }

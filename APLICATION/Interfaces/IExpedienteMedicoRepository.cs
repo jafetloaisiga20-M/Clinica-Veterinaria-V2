@@ -8,6 +8,9 @@ namespace APLICATION.Interfaces
     public interface IExpedienteMedicoRepository
     {
         Task<IEnumerable<ExpedienteMedico>> ListarExpedienteAsync();
+        Task<bool> ExisteCitaAsync(int idCita);
+        Task<bool> CitaPertenecePacienteAsync(int idCita, int idPaciente);
+        Task<bool> ExisteExpedienteParaCitaAsync(int idCita);
         Task NuevoExpediente(ExpedienteMedico oExpediente);
         Task EditarExpediente(ExpedienteMedico oExpediente);
         Task EliminarExpediente(int id);

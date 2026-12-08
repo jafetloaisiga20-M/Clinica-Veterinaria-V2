@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using APLICATION.DTOs;
 using APLICATION.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace PRESENTATION.Controllers
@@ -16,6 +17,7 @@ namespace PRESENTATION.Controllers
             _auth = auth;
         }
 
+        [AllowAnonymous]
         [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginDTOs dto)
         {

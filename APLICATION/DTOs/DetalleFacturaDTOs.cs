@@ -14,6 +14,7 @@ namespace APLICATION.DTOs
         public DateTime FECHA_EMISION { get; set; }
         public string? NOMBRE_COMPLETO { get; set; }
         public int ID_SERVICIO { get; set; }
+        public string? NOMBRE_SERVICIO { get; set; }
         public int CANTIDAD { get; set; }
         public decimal PRECIO_UNITARIO { get; set; }
         public decimal SUBTOTAL_LINEA { get; set; }

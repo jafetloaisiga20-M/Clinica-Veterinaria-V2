@@ -36,6 +36,21 @@ namespace APLICATION.Servicios
 
         public async Task Nuevo(ExpedienteMedicoDTOs dto)
         {
+            if (dto.ID_PACIENTE <= 0)
+                throw new ArgumentException("El paciente es obligatorio.");
+
+            if (dto.ID_CITAS <= 0)
+                throw new ArgumentException("La cita es obligatoria.");
+
+            if (!await _repo.ExisteCitaAsync(dto.ID_CITAS))
+                throw new ArgumentException("La cita indicada no existe.");
+
+            if (!await _repo.CitaPertenecePacienteAsync(dto.ID_CITAS, dto.ID_PACIENTE))
+                throw new ArgumentException("La cita no pertenece al paciente indicado.");
+
+            if (await _repo.ExisteExpedienteParaCitaAsync(dto.ID_CITAS))
+                throw new ArgumentException("Ya existe un expediente para esa cita.");
+
             var ent = new ExpedienteMedico
             {
                 ID_PACIENTE = dto.ID_PACIENTE,

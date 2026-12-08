@@ -52,6 +52,8 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* ===================================================
@@ -1226,4 +1228,1267 @@ tbody tr:last-child td { border-bottom: none; }
   .admin-tabs { gap: 0.2rem; }
   .admin-tab-btn { padding: 0.5rem 0.6rem; font-size: 0.78rem; }
   .card { padding: 1.25rem; border-radius: var(--radius); }
+}
+
+/* ===================================================
+   FASE 4 · UTILIDADES COMPARTIDAS
+   =================================================== */
+.eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.3rem;
+}
+
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+.field-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.field textarea,
+.form-section textarea {
+  width: 100%;
+  padding: 0.68rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--text);
+  background: #fff;
+  resize: vertical;
+  min-height: 70px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.field textarea:focus,
+.form-section textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.field.full-width,
+.full-width { grid-column: 1 / -1; }
+.full-span { grid-column: 1 / -1; }
+
+.empty-title {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text);
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.ui-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  background: #ccfbf1;
+  color: var(--primary-darker);
+  font-weight: 900;
+  overflow: hidden;
+}
+
+.ui-avatar-fallback {
+  border: 2px solid #99f6e4;
+  letter-spacing: -0.02em;
+}
+
+.alert-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  margin-left: auto;
+  opacity: 0.7;
+}
+.alert-close:hover { opacity: 1; }
+.alert { display: flex; align-items: center; gap: 0.75rem; }
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 0.12rem;
+}
+
+.cell-wrap {
+  min-width: 180px;
+  max-width: 340px;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.table-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.15rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.table-summary strong { color: var(--text); }
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.inline-input {
+  width: 112px;
+  max-width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: var(--text);
+  background: #fff;
+}
+.inline-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.panel-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+.panel-two-col > .card { margin-bottom: 0; }
+
+/* ===================================================
+   FASE 4 · CABECERA DE ROL Y KPIs
+   =================================================== */
+.role-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 60%, #134e4a 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 1.8rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.role-hero::after {
+  content: '🐾';
+  position: absolute;
+  right: -0.5rem;
+  bottom: -1.25rem;
+  font-size: 7rem;
+  opacity: 0.08;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.role-hero .eyebrow { color: #99f6e4; }
+.role-hero h2 {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+.role-hero p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 720px;
+}
+.role-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  position: relative;
+  z-index: 1;
+}
+.role-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+.role-kpi {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+.role-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.role-kpi-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.role-kpi-value {
+  display: block;
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.role-kpi-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.session-refresh-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: none;
+  color: #fff;
+}
+.session-refresh-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+  filter: none;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===================================================
+   FASE 4 · PERFIL DEL VETERINARIO
+   =================================================== */
+.vet-profile-banner { border-left: 6px solid var(--primary); }
+.vet-profile-banner-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.vet-profile-banner-top h2 {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--text);
+}
+.vet-profile-banner-top p {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.vet-profile-photo { border: 3px solid #99f6e4; }
+.vet-profile-contact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+.vet-profile-cv {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+.vet-profile-note {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  color: #155e75;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+/* ===================================================
+   FASE 4 · TURNOS 24/7
+   =================================================== */
+.branch-header { align-items: flex-start; }
+.branch-vets {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  max-width: 560px;
+}
+.branch-vet-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #115e59;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.coverage-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+.coverage-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.coverage-summary strong {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.1;
+}
+.coverage-summary span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.coverage-number {
+  font-size: 2.1rem !important;
+  font-weight: 900 !important;
+  color: var(--primary-dark) !important;
+  line-height: 1 !important;
+}
+
+.shift-table th,
+.shift-table td { vertical-align: top; }
+.shift-table td { min-width: 150px; }
+.th-sub {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.shift-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.45rem 0.55rem;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+}
+.shift-cover strong { font-size: 0.8rem; }
+.shift-cover small { font-size: 0.72rem; color: var(--muted); }
+.shift-missing {
+  display: inline-block;
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+  background: var(--danger-light);
+  border: 1px solid #fecaca;
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.shift-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+}
+.shift-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.shift-card-day {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shift-card strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+.shift-card > span:not(.shift-card-day) {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+/* ===================================================
+   FASE 4 · EXPEDIENTE CLÍNICO
+   =================================================== */
+.clinical-panel { border-left: 6px solid var(--primary); }
+.clinical-create,
+.clinical-record {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.immutability-note {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.clinical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.clinical-grid > div {
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+.clinical-grid span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.clinical-grid strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+.amendments {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-light);
+}
+.amendments h3,
+.previous-records h3 {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 0.7rem;
+}
+.amendment-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+.amendment-list li {
+  padding: 0.7rem 0.9rem;
+  background: #f8fafc;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.amendment-list li span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+.amendment-list li p {
+  font-size: 0.87rem;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+.amendment-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.amendment-form .field { width: 100%; }
+.previous-records {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-light);
+}
+.previous-record {
+  padding: 0.85rem 1rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.previous-record > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.previous-record span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.previous-record p {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+.previous-record ul {
+  margin: 0.4rem 0 0 1.1rem;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+/* ===================================================
+   FASE 4 · FACTURA IMPRIMIBLE
+   =================================================== */
+body.invoice-open /*{ overflow: hidden; }*/
+
+.invoice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.invoice-modal {
+  width: min(880px, 100%);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  padding: 1rem;
+  animation: cardIn 0.25s ease;
+}
+
+.invoice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+}
+
+.invoice-loading {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.invoice-loading .loading-bar { max-width: 220px; margin: 0 auto 0.75rem; }
+
+.invoice-print-area {
+  background: #fff;
+  color: var(--text);
+  padding: 1.5rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.invoice-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--primary);
+}
+.invoice-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+.invoice-logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+.invoice-brand h2 {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--primary-darker);
+  letter-spacing: -0.02em;
+}
+.invoice-brand p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.invoice-branch {
+  font-weight: 800;
+  color: var(--text) !important;
+}
+.invoice-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: right;
+}
+.invoice-meta-label {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--primary);
+}
+.invoice-meta strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--text);
+}
+.invoice-meta p {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.invoice-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 0;
+}
+.invoice-parties > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.invoice-parties span {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.invoice-parties strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.invoice-parties small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin: 0.5rem 0 1rem;
+}
+.invoice-table th {
+  background: var(--primary-darker);
+  color: #fff;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.68rem;
+  text-align: left;
+  border-bottom: none;
+}
+.invoice-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-soft);
+  vertical-align: top;
+}
+.invoice-table th:nth-child(n + 2),
+.invoice-table td:nth-child(n + 2) { text-align: right; }
+
+.invoice-totals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+}
+.invoice-totals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: min(320px, 100%);
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+.invoice-grand-total {
+  border-top: 2px solid var(--primary);
+  padding-top: 0.5rem;
+  margin-top: 0.2rem;
+  font-size: 1rem !important;
+  color: var(--text) !important;
+  font-weight: 900;
+}
+.invoice-grand-total strong {
+  color: var(--primary-dark);
+  font-size: 1.15rem;
+}
+.invoice-footer {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+}
+.invoice-footer p {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ===================================================
+   FASE 4 · SIMULADOR WHATSAPP
+   =================================================== */
+.wa-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+  border: 1px solid #99f6e4;
+}
+.wa-intro p {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-width: 760px;
+}
+.wa-intro code {
+  background: #ccfbf1;
+  color: #115e59;
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.82em;
+}
+
+.wa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.wa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.wa-command-block {
+  padding: 0.85rem 1rem;
+  background: #0f172a;
+  border-radius: var(--radius);
+}
+.wa-command-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5eead4;
+  margin-bottom: 0.35rem;
+}
+.wa-command {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.wa-chat {
+  background: #e5ddd5;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 1rem;
+}
+.wa-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  background: #075e54;
+  color: #fff;
+}
+.wa-chat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #25d366;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.wa-chat-header strong { display: block; font-size: 0.9rem; }
+.wa-chat-header span {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.wa-chat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 320px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.28) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.22) 0 2px, transparent 3px),
+    #e5ddd5;
+  background-size: 44px 44px, 58px 58px, auto;
+}
+.wa-chat-empty {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 10px;
+  padding: 0.8rem;
+  line-height: 1.45;
+}
+.wa-bubble {
+  max-width: 94%;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.wa-bubble-user {
+  align-self: flex-end;
+  background: #dcf8c6;
+  color: #0f172a;
+  border-bottom-right-radius: 2px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.74rem;
+}
+.wa-bubble-ok {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid #bbf7d0;
+  border-bottom-left-radius: 2px;
+}
+.wa-bubble-error {
+  align-self: flex-start;
+  background: var(--danger-light);
+  border: 1px solid #fecaca;
+  color: var(--danger);
+  border-bottom-left-radius: 2px;
+}
+.wa-bubble strong { display: block; margin-bottom: 0.2rem; }
+.wa-bubble p { margin: 0.15rem 0; }
+.wa-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.wa-confirmation div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+}
+.wa-confirmation dt { color: var(--muted); }
+.wa-confirmation dd { font-weight: 800; text-align: right; }
+
+/* ===================================================
+   FASE 4 · PERFILES PÚBLICOS DEL EQUIPO
+   =================================================== */
+.vet-profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.vet-profiles-head { margin-bottom: 0; }
+.vet-profiles-title { margin-bottom: 1rem; }
+.vet-profile-count {
+  text-align: right;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.65rem 1rem;
+}
+.vet-profile-count strong {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+.vet-profile-count span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.vet-filters { margin-top: 0.5rem; }
+.vet-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.vet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 1rem;
+}
+.vet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.vet-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: rgba(13, 148, 136, 0.3);
+}
+.vet-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.vet-photo { border: 3px solid #ccfbf1; }
+.vet-card-identity { min-width: 0; }
+.vet-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.3rem;
+}
+.vet-card-identity h3 {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.vet-clinic {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.vet-cv {
+  flex: 1;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+.vet-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+.vet-shifts { font-size: 0.8rem; }
+.vet-shifts-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.vet-shifts-header strong {
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.vet-shifts-header span {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.vet-shifts ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.vet-shifts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg-alt);
+  border-radius: 6px;
+}
+.shift-day { color: var(--muted); font-size: 0.75rem; }
+.shift-hours {
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.vet-no-shifts {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ===================================================
+   FASE 4 · CONTACTO Y RESERVA
+   =================================================== */
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+.contact-shifts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.contact-shift-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.contact-shift-card strong { color: var(--primary-dark); }
+.contact-shift-card span {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.btn-whatsapp {
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  box-shadow: 0 2px 10px rgba(37, 211, 102, 0.32);
+}
+.booking-channel-note {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #115e59;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.booking-confirmation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+  text-align: left;
+}
+.booking-confirmation-grid > div {
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+.booking-confirmation-grid span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+.booking-confirmation-grid strong {
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+.booking-confirmation-actions { justify-content: center; }
+.home-team-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+  border: 1px solid #99f6e4;
+}
+.home-team-cta p {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-top: 0.35rem;
+  max-width: 760px;
+}
+
+/* ===================================================
+   FASE 4 · RESPONSIVE
+   =================================================== */
+@media (max-width: 900px) {
+  .panel-two-col,
+  .wa-layout,
+  .clinical-grid,
+  .invoice-parties { grid-template-columns: 1fr; }
+  .wa-chat { position: static; }
+  .role-hero { flex-direction: column; }
+  .role-hero-badges { justify-content: flex-start; }
+  .invoice-header { flex-direction: column; }
+  .invoice-meta { text-align: left; }
+}
+
+@media (max-width: 640px) {
+  .filter-grid,
+  .role-kpis,
+  .vet-grid,
+  .shift-cards,
+  .contact-shifts { grid-template-columns: 1fr; }
+  .role-hero { padding: 1.25rem; }
+  .role-hero h2 { font-size: 1.25rem; }
+  .vet-profile-banner-top { flex-direction: column; align-items: flex-start; }
+  .invoice-overlay { padding: 0.5rem; }
+  .invoice-modal { padding: 0.5rem; }
+  .invoice-print-area { padding: 0.75rem; }
+  .invoice-brand { flex-direction: column; }
+  .table-summary { flex-direction: column; align-items: flex-start; }
+  .session-actions { width: 100%; }
+  .session-actions .btn { flex: 1; justify-content: center; }
+}
+
+/* ===================================================
+   FASE 4 · IMPRESIÓN SOLO DE LA FACTURA
+   =================================================== */
+@media print {
+  @page { margin: 10mm; }
+
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body * { visibility: hidden; }
+  .invoice-overlay,
+  .invoice-overlay * { visibility: visible; }
+
+  .invoice-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .invoice-modal {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .invoice-actions,
+  .no-print { display: none !important; }
+
+  .invoice-print-area {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .invoice-header { break-inside: avoid; }
+  .invoice-table { break-inside: auto; }
+  .invoice-table tr { break-inside: avoid; }
+  .invoice-footer { break-inside: avoid; }
 }
