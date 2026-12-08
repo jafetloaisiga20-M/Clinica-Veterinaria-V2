@@ -8,7 +8,7 @@ namespace APLICATION.Interfaces
     public interface IServicioRepository
     {
         Task<IEnumerable<Servicio>> ListarServicioAsync();
-        Task NuevoServicio(Servicio oServicio);
+        Task<int> NuevoServicio(Servicio oServicio);
         Task EditarServicio(Servicio oServicio);
         Task EliminaServicio(int id);
     }

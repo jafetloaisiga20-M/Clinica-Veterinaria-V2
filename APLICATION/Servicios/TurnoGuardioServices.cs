@@ -17,13 +17,16 @@ namespace APLICATION.Servicios
         }
 
         //Listar ---------------------------------------------------------------------
-        public async Task<IEnumerable<TurnoGuardiaDTOs>> ListarTurnoGuardia()
+        public async Task<IEnumerable<TurnoGuardiaDTOs>> ListarTurnoGuardia(int? idSucursal = null)
         {
-            var lista = await _repository.ListarTurnoAsync();
+            var lista = await _repository.ListarTurnoAsync(idSucursal);
             return lista.Select(p => new TurnoGuardiaDTOs
             {
                 ID_TURNO = p.ID_TURNO,
                 ID_VETERINARIO = p.ID_VETERINARIO,
+                NOMBRE_VETERINARIO = p.NOMBRE_VETERINARIO,
+                ID_SUCURSAL = p.ID_SUCURSAL,
+                NOMBRE_SUCURSAL = p.NOMBRE_SUCURSAL,
                 FECHA = p.FECHA,
                 HORA_INICIO = p.HORA_INICIO,
                 HORA_FIN = p.HORA_FIN,

@@ -7,8 +7,13 @@ namespace APLICATION.Interfaces
 {
     public interface ICitasRepository
     {
-        Task<IEnumerable<Citas>> ListarCitasAsync();
-        Task NuevaCita(Citas oCitas);
+        Task<IEnumerable<Citas>> ListarCitasAsync(int? idSucursal = null, int? idVeterinario = null);
+        Task<Citas?> ObtenerCitaAsync(int idCita);
+        Task<bool> ExisteChoqueHorarioAsync(int idVeterinario, DateTime fechaHora, int? excluirIdCita = null);
+        Task<int?> ObtenerSucursalVeterinarioAsync(int idVeterinario);
+        Task<bool> ExisteServicioActivoAsync(int idServicio);
+        Task<bool> ExisteCitaAsync(int idCita);
+        Task<int> NuevaCita(Citas oCitas);
         Task EditarCitas(Citas oCitas);
         Task EliminarCitas(int id);
 

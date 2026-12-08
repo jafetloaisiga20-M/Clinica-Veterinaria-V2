@@ -30,6 +30,7 @@ namespace APLICATION.Servicios
                 FECHA_EMISION = p.FECHA_EMISION,
                 NOMBRE_COMPLETO = p.NOMBRE_COMPLETO,
                 ID_SERVICIO = p.ID_SERVICIO,
+                NOMBRE_SERVICIO = p.NOMBRE_SERVICIO,
                 CANTIDAD = p.CANTIDAD,
                 PRECIO_UNITARIO = p.PRECIO_UNITARIO,
                 SUBTOTAL_LINEA = p.SUBTOTAL_LINEA,

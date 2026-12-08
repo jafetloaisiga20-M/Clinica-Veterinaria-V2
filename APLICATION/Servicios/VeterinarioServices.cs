@@ -11,27 +11,52 @@ namespace APLICATION.Servicios
     public class VeterinarioServices
     {
         private readonly IVeterinarioRepository _repository;
+        private readonly ITurnoGuardiaRepository _turnoRepository;
 
-        public VeterinarioServices(IVeterinarioRepository repository)
+        public VeterinarioServices(
+            IVeterinarioRepository repository,
+            ITurnoGuardiaRepository turnoRepository)
         {
             _repository = repository;
+            _turnoRepository = turnoRepository;
         }
 
         //Listar ---------------------------------------------------------------------
         public async Task<IEnumerable<VeterinarioDTOs>> ListarVeterinarios()
         {
             var lista = await _repository.ListarVeterinariosAsync();
-            return lista.Select(p => new VeterinarioDTOs
-            {
-                ID_VETERINARIO = p.ID_VETERINARIO,
-                ID_SUCURSAL = p.ID_SUCURSAL,
-                NOMBRE_COMPLETO = p.NOMBRE_COMPLETO,
-                ESPECIALIDAD = p.ESPECIALIDAD,
-                CV_DESCRIPCION = p.CV_DESCRIPCION,
-                FOTO_URL = p.FOTO_URL,
-                TELEFONO = p.TELEFONO,
-                ESTADO = p.ESTADO
-            });
+            var turnos = (await _turnoRepository.ListarTurnoAsync()).ToList();
+
+            return lista
+                .Where(p => p.ESTADO == "Activo")
+                .Select(p => new VeterinarioDTOs
+                {
+                    ID_VETERINARIO = p.ID_VETERINARIO,
+                    ID_SUCURSAL = p.ID_SUCURSAL,
+                    NOMBRE_SUCURSAL = p.NOMBRE_SUCURSAL,
+                    NOMBRE_COMPLETO = p.NOMBRE_COMPLETO,
+                    AREA = p.AREA,
+                    ESPECIALIDAD = p.ESPECIALIDAD,
+                    CV_DESCRIPCION = p.CV_DESCRIPCION,
+                    FOTO_URL = p.FOTO_URL,
+                    TELEFONO = p.TELEFONO,
+                    ESTADO = p.ESTADO,
+                    TURNOS = turnos
+                        .Where(t => t.ID_VETERINARIO == p.ID_VETERINARIO)
+                        .Select(t => new TurnoGuardiaDTOs
+                        {
+                            ID_TURNO = t.ID_TURNO,
+                            ID_VETERINARIO = t.ID_VETERINARIO,
+                            NOMBRE_VETERINARIO = t.NOMBRE_VETERINARIO,
+                            ID_SUCURSAL = t.ID_SUCURSAL,
+                            NOMBRE_SUCURSAL = t.NOMBRE_SUCURSAL,
+                            FECHA = t.FECHA,
+                            HORA_INICIO = t.HORA_INICIO,
+                            HORA_FIN = t.HORA_FIN,
+                            Estado = t.Estado
+                        })
+                        .ToList()
+                });
         }
 
         //insertar ---------------------------------------------------------------------
@@ -41,6 +66,7 @@ namespace APLICATION.Servicios
             {
                 ID_SUCURSAL = vet.ID_SUCURSAL,
                 NOMBRE_COMPLETO = vet.NOMBRE_COMPLETO,
+                AREA = vet.AREA,
                 ESPECIALIDAD = vet.ESPECIALIDAD,
                 CV_DESCRIPCION = vet.CV_DESCRIPCION,
                 FOTO_URL = vet.FOTO_URL,
@@ -58,6 +84,7 @@ namespace APLICATION.Servicios
                 ID_VETERINARIO = vet.ID_VETERINARIO,
                 ID_SUCURSAL = vet.ID_SUCURSAL,
                 NOMBRE_COMPLETO = vet.NOMBRE_COMPLETO,
+                AREA = vet.AREA,
                 ESPECIALIDAD = vet.ESPECIALIDAD,
                 CV_DESCRIPCION = vet.CV_DESCRIPCION,
                 FOTO_URL = vet.FOTO_URL,

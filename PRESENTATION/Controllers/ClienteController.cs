@@ -1,10 +1,12 @@
 ﻿using APLICATION.DTOs;
 using APLICATION.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace PRESENTATION.Controllers
 {
+    [Authorize(Roles = "Administrador,Recepcion,Veterinario")]
     [Route("api/[controller]")]
     [ApiController]
     public class ClienteController : ControllerBase
@@ -26,28 +28,27 @@ namespace PRESENTATION.Controllers
                 var li= await _clienteServices.ListarClietes();
                 return Ok(li);
             }
-            catch(Exception ex) 
+            catch (Exception)
             {
-                return StatusCode(500, "ta malo esa mrd");
+                return StatusCode(500, "Error interno del servidor.");
             }
         }
 
+        [Authorize(Roles = "Administrador,Recepcion")]
         [HttpPost("NuevoCliente")]
-
         public async Task<IActionResult> Nuevocliente(ClienteDTOs clienteDTOs)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             try
             {
-                if(!ModelState.IsValid)
-                {
-                    return BadRequest(new { msj= "esa mrd no es valida"});
-                }
-                await _clienteServices.NuevoCliente(clienteDTOs);
-                return StatusCode(201, "Cliente agreado puto");
+                var id = await _clienteServices.NuevoCliente(clienteDTOs);
+                return StatusCode(201, new { id, msj = "Cliente agregado correctamente." });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, "ta malo esa mrd");
+                return StatusCode(500, "Error interno del servidor.");
             }
         }
     }

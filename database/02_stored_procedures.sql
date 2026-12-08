@@ -1,0 +1,1176 @@
+/*
+    Procedimientos almacenados que consumen los repositorios ADO.NET.
+    Los nombres y parametros coinciden exactamente con los repositorios
+    de INFRASTRUCTURE/Repository.
+
+    Se usa CREATE OR ALTER para poder actualizarlos sin borrar la base.
+*/
+USE Veterinaria_SaludAnimal;
+GO
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET NOCOUNT ON;
+GO
+
+/* ============================================================
+   CLIENTES
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_CLIENTES
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_CLIENTE, NOMBRE_COMPLETO, TELEFONO, WHATSAPP, EMAIL, DIRECCION, ESTADO
+    FROM dbo.CLIENTE
+    ORDER BY ID_CLIENTE;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_CLIENTE
+    @NOMBRE_COMPLETO NVARCHAR(150),
+    @TELEFONO        NVARCHAR(30) = NULL,
+    @WHATSAPP        NVARCHAR(30) = NULL,
+    @EMAIL           NVARCHAR(120) = NULL,
+    @DIRECCION       NVARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @NOMBRE_COMPLETO IS NULL OR LTRIM(RTRIM(@NOMBRE_COMPLETO)) = ''
+    BEGIN
+        ;THROW 50001, 'El nombre del cliente es obligatorio.', 1;
+    END
+
+    INSERT INTO dbo.CLIENTE (NOMBRE_COMPLETO, TELEFONO, WHATSAPP, EMAIL, DIRECCION, ESTADO)
+    VALUES (@NOMBRE_COMPLETO, @TELEFONO, @WHATSAPP, @EMAIL, @DIRECCION, N'Activo');
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_CLIENTE
+    @ID               INT,
+    @NOMBRE_COMPLETO  NVARCHAR(150),
+    @TELEFONO         NVARCHAR(30) = NULL,
+    @WHATSAPP         NVARCHAR(30) = NULL,
+    @EMAIL            NVARCHAR(120) = NULL,
+    @DIRECCION        NVARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.CLIENTE
+    SET NOMBRE_COMPLETO = @NOMBRE_COMPLETO,
+        TELEFONO        = @TELEFONO,
+        WHATSAPP        = @WHATSAPP,
+        EMAIL           = @EMAIL,
+        DIRECCION       = @DIRECCION
+    WHERE ID_CLIENTE = @ID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ELIMINAR_CLIENTE
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Borrado logico: conserva el historial de citas y facturas.
+    UPDATE dbo.CLIENTE
+    SET ESTADO = N'Inactivo'
+    WHERE ID_CLIENTE = @ID;
+END
+GO
+
+/* ============================================================
+   PACIENTES / MASCOTAS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_PACIENTE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_PACIENTE, ID_CLIENTE, NOMBRE, ESPECIE, RAZA, SEXO,
+           FECHA_NACIMIENTO, PESO_ACTUAL, ESTADO
+    FROM dbo.PACIENTE
+    ORDER BY ID_PACIENTE;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_PACIENTE
+    @ID_CLIENTE       INT,
+    @NOMBRE           NVARCHAR(100),
+    @ESPECIE          NVARCHAR(50) = NULL,
+    @RAZA             NVARCHAR(80) = NULL,
+    @SEXO             NVARCHAR(20) = NULL,
+    @FECHA_NACIMIENTO DATE = NULL,
+    @PESO_ACTUAL      DECIMAL(10,2) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CLIENTE WHERE ID_CLIENTE = @ID_CLIENTE)
+    BEGIN
+        ;THROW 50002, 'El cliente indicado no existe.', 1;
+    END
+
+    INSERT INTO dbo.PACIENTE
+        (ID_CLIENTE, NOMBRE, ESPECIE, RAZA, SEXO, FECHA_NACIMIENTO, PESO_ACTUAL, ESTADO)
+    VALUES
+        (@ID_CLIENTE, @NOMBRE, @ESPECIE, @RAZA, @SEXO, @FECHA_NACIMIENTO, @PESO_ACTUAL, N'Activo');
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_PACIENTE
+    @ID               INT,
+    @ID_CLIENTE       INT,
+    @NOMBRE           NVARCHAR(100),
+    @ESPECIE          NVARCHAR(50) = NULL,
+    @RAZA             NVARCHAR(80) = NULL,
+    @SEXO             NVARCHAR(20) = NULL,
+    @FECHA_NACIMIENTO DATE = NULL,
+    @PESO_ACTUAL      DECIMAL(10,2) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.PACIENTE
+    SET ID_CLIENTE       = @ID_CLIENTE,
+        NOMBRE           = @NOMBRE,
+        ESPECIE          = @ESPECIE,
+        RAZA             = @RAZA,
+        SEXO             = @SEXO,
+        FECHA_NACIMIENTO = @FECHA_NACIMIENTO,
+        PESO_ACTUAL      = @PESO_ACTUAL
+    WHERE ID_PACIENTE = @ID;
+END
+GO
+
+/* ============================================================
+   CITAS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_CITAS
+    @ID_VETERINARIO INT = NULL,
+    @ID_SUCURSAL    INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT c.ID_CITAS,
+           c.FECHA_HORA,
+           c.ID_PACIENTE,
+           p.NOMBRE AS NOMBRE_MASCOTA,
+           p.ESPECIE,
+           p.RAZA,
+           p.ID_CLIENTE,
+           cl.NOMBRE_COMPLETO AS NOMBRE_DUENO,
+           c.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           c.ID_VETERINARIO,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           c.ID_SERVICIO,
+           sv.NOMBRE_SERVICIO,
+           sv.PRECIO AS PRECIO_SERVICIO,
+           c.ORIGEN_CONTACTO,
+           c.ESTADO_CITA
+    FROM dbo.CITA c
+    INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = c.ID_PACIENTE
+    INNER JOIN dbo.CLIENTE cl ON cl.ID_CLIENTE = p.ID_CLIENTE
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = c.ID_SUCURSAL
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = c.ID_VETERINARIO
+    INNER JOIN dbo.SERVICIO sv ON sv.ID_SERVICIO = c.ID_SERVICIO
+    WHERE (@ID_VETERINARIO IS NULL OR c.ID_VETERINARIO = @ID_VETERINARIO)
+      AND (@ID_SUCURSAL IS NULL OR c.ID_SUCURSAL = @ID_SUCURSAL)
+    ORDER BY c.FECHA_HORA, c.ID_CITAS;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_OBTENER_CITA
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT c.ID_CITAS,
+           c.FECHA_HORA,
+           c.ID_PACIENTE,
+           p.NOMBRE AS NOMBRE_MASCOTA,
+           p.ESPECIE,
+           p.RAZA,
+           p.ID_CLIENTE,
+           cl.NOMBRE_COMPLETO AS NOMBRE_DUENO,
+           c.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           c.ID_VETERINARIO,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           c.ID_SERVICIO,
+           sv.NOMBRE_SERVICIO,
+           sv.PRECIO AS PRECIO_SERVICIO,
+           c.ORIGEN_CONTACTO,
+           c.ESTADO_CITA
+    FROM dbo.CITA c
+    INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = c.ID_PACIENTE
+    INNER JOIN dbo.CLIENTE cl ON cl.ID_CLIENTE = p.ID_CLIENTE
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = c.ID_SUCURSAL
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = c.ID_VETERINARIO
+    INNER JOIN dbo.SERVICIO sv ON sv.ID_SERVICIO = c.ID_SERVICIO
+    WHERE c.ID_CITAS = @ID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVA_CITA
+    @ID_PACIENTE     INT,
+    @ID_SUCURSAL     INT,
+    @ID_VETERINARIO  INT,
+    @ID_SERVICIO     INT,
+    @FECHA_HORA      DATETIME2(0),
+    @ORIGEN_CONTACTO NVARCHAR(80) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @FECHA_HORA IS NULL OR @FECHA_HORA <= SYSDATETIME()
+    BEGIN
+        ;THROW 50020, 'La fecha y hora de la cita deben ser futuras.', 1;
+    END
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.PACIENTE WHERE ID_PACIENTE = @ID_PACIENTE)
+    BEGIN
+        ;THROW 50003, 'El paciente indicado no existe.', 1;
+    END
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.SUCURSAL WHERE ID_SUCURSAL = @ID_SUCURSAL)
+    BEGIN
+        ;THROW 50004, 'La sucursal indicada no existe.', 1;
+    END
+
+    DECLARE @SUCURSAL_VETERINARIO INT =
+    (
+        SELECT ID_SUCURSAL
+        FROM dbo.VETERINARIO
+        WHERE ID_VETERINARIO = @ID_VETERINARIO
+    );
+
+    IF @SUCURSAL_VETERINARIO IS NULL
+    BEGIN
+        ;THROW 50005, 'El veterinario indicado no existe.', 1;
+    END
+
+    IF @SUCURSAL_VETERINARIO <> @ID_SUCURSAL
+    BEGIN
+        ;THROW 50021, 'El veterinario no pertenece a la sucursal seleccionada.', 1;
+    END
+
+    IF NOT EXISTS (
+        SELECT 1 FROM dbo.SERVICIO
+        WHERE ID_SERVICIO = @ID_SERVICIO AND ESTADO = N'Activo'
+    )
+    BEGIN
+        ;THROW 50022, 'El servicio indicado no existe o esta inactivo.', 1;
+    END
+
+    -- Intervalo semiabierto [inicio, inicio + 30 min): 10:00 y 10:30 no chocan.
+    IF EXISTS (
+        SELECT 1
+        FROM dbo.CITA WITH (UPDLOCK, HOLDLOCK)
+        WHERE ID_VETERINARIO = @ID_VETERINARIO
+          AND ESTADO_CITA <> N'Cancelada'
+          AND FECHA_HORA > DATEADD(MINUTE, -30, @FECHA_HORA)
+          AND FECHA_HORA < DATEADD(MINUTE, 30, @FECHA_HORA)
+    )
+    BEGIN
+        ;THROW 50023, 'El veterinario ya tiene una cita en ese horario.', 1;
+    END
+
+    INSERT INTO dbo.CITA
+        (ID_PACIENTE, ID_SUCURSAL, ID_VETERINARIO, ID_SERVICIO, FECHA_HORA, ORIGEN_CONTACTO, ESTADO_CITA)
+    VALUES
+        (@ID_PACIENTE, @ID_SUCURSAL, @ID_VETERINARIO, @ID_SERVICIO, @FECHA_HORA, @ORIGEN_CONTACTO, N'Programada');
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_CITA
+    @ID               INT,
+    @ID_PACIENTE      INT,
+    @ID_SUCURSAL      INT,
+    @ID_VETERINARIO   INT,
+    @ID_SERVICIO      INT,
+    @FECHA_HORA       DATETIME2(0),
+    @ORIGEN_CONTACTO  NVARCHAR(80) = NULL,
+    @ESTADO_CITA      NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CITA WHERE ID_CITAS = @ID)
+    BEGIN
+        ;THROW 50024, 'La cita indicada no existe.', 1;
+    END
+
+    IF @FECHA_HORA IS NULL OR @FECHA_HORA <= SYSDATETIME()
+    BEGIN
+        ;THROW 50020, 'La fecha y hora de la cita deben ser futuras.', 1;
+    END
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.PACIENTE WHERE ID_PACIENTE = @ID_PACIENTE)
+    BEGIN
+        ;THROW 50003, 'El paciente indicado no existe.', 1;
+    END
+
+    DECLARE @SUCURSAL_VETERINARIO INT =
+    (
+        SELECT ID_SUCURSAL
+        FROM dbo.VETERINARIO
+        WHERE ID_VETERINARIO = @ID_VETERINARIO
+    );
+
+    IF @SUCURSAL_VETERINARIO IS NULL
+    BEGIN
+        ;THROW 50005, 'El veterinario indicado no existe.', 1;
+    END
+
+    IF @SUCURSAL_VETERINARIO <> @ID_SUCURSAL
+    BEGIN
+        ;THROW 50021, 'El veterinario no pertenece a la sucursal seleccionada.', 1;
+    END
+
+    IF NOT EXISTS (
+        SELECT 1 FROM dbo.SERVICIO
+        WHERE ID_SERVICIO = @ID_SERVICIO AND ESTADO = N'Activo'
+    )
+    BEGIN
+        ;THROW 50022, 'El servicio indicado no existe o esta inactivo.', 1;
+    END
+
+    IF EXISTS (
+        SELECT 1
+        FROM dbo.CITA WITH (UPDLOCK, HOLDLOCK)
+        WHERE ID_VETERINARIO = @ID_VETERINARIO
+          AND ID_CITAS <> @ID
+          AND ESTADO_CITA <> N'Cancelada'
+          AND FECHA_HORA > DATEADD(MINUTE, -30, @FECHA_HORA)
+          AND FECHA_HORA < DATEADD(MINUTE, 30, @FECHA_HORA)
+    )
+    BEGIN
+        ;THROW 50023, 'El veterinario ya tiene una cita en ese horario.', 1;
+    END
+
+    UPDATE dbo.CITA
+    SET ID_PACIENTE     = @ID_PACIENTE,
+        ID_SUCURSAL     = @ID_SUCURSAL,
+        ID_VETERINARIO  = @ID_VETERINARIO,
+        ID_SERVICIO     = @ID_SERVICIO,
+        FECHA_HORA      = @FECHA_HORA,
+        ORIGEN_CONTACTO = @ORIGEN_CONTACTO,
+        ESTADO_CITA     = COALESCE(@ESTADO_CITA, ESTADO_CITA)
+    WHERE ID_CITAS = @ID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_CANCELAR_CITA
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CITA WHERE ID_CITAS = @ID)
+    BEGIN
+        ;THROW 50024, 'La cita indicada no existe.', 1;
+    END
+
+    UPDATE dbo.CITA
+    SET ESTADO_CITA = N'Cancelada'
+    WHERE ID_CITAS = @ID;
+END
+GO
+
+/* ============================================================
+   EXPEDIENTES Y ENMIENDAS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_EXPEDIENTE_MEDICO
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_EXPEDIENTE, ID_PACIENTE, ID_CITAS, MOTIVO_VISITA, SINTOMAS,
+           DIAGNOSTICO, TRATAMIENTOS, RECETA_MEDICA, FECHA_REGISTRO
+    FROM dbo.EXPEDIENTE_MEDICO
+    ORDER BY FECHA_REGISTRO DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_EXPEDIENTE
+    @ID_PACIENTE     INT,
+    @ID_CITAS        INT,
+    @MOTIVO_VISITA   NVARCHAR(200) = NULL,
+    @SINTOMAS        NVARCHAR(500) = NULL,
+    @DIAGNOSTICO     NVARCHAR(500) = NULL,
+    @TRATAMIENTOS    NVARCHAR(500) = NULL,
+    @RECETA_MEDICA   NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.PACIENTE WHERE ID_PACIENTE = @ID_PACIENTE)
+    BEGIN
+        ;THROW 50006, 'El paciente indicado no existe.', 1;
+    END
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CITA WHERE ID_CITAS = @ID_CITAS)
+    BEGIN
+        ;THROW 50007, 'La cita indicada no existe.', 1;
+    END
+
+    IF NOT EXISTS (
+        SELECT 1 FROM dbo.CITA
+        WHERE ID_CITAS = @ID_CITAS AND ID_PACIENTE = @ID_PACIENTE
+    )
+    BEGIN
+        ;THROW 50025, 'La cita no pertenece al paciente indicado.', 1;
+    END
+
+    IF EXISTS (SELECT 1 FROM dbo.EXPEDIENTE_MEDICO WHERE ID_CITAS = @ID_CITAS)
+    BEGIN
+        ;THROW 50026, 'Ya existe un expediente para esa cita.', 1;
+    END
+
+    INSERT INTO dbo.EXPEDIENTE_MEDICO
+        (ID_PACIENTE, ID_CITAS, MOTIVO_VISITA, SINTOMAS, DIAGNOSTICO, TRATAMIENTOS, RECETA_MEDICA, FECHA_REGISTRO)
+    VALUES
+        (@ID_PACIENTE, @ID_CITAS, @MOTIVO_VISITA, @SINTOMAS, @DIAGNOSTICO, @TRATAMIENTOS, @RECETA_MEDICA, SYSDATETIME());
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVA_ENMIENDA
+    @ID_EXPEDIENTE   INT,
+    @ID_VETERINARIO  INT,
+    @NOTA_ADICIONAL  NVARCHAR(MAX) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.EXPEDIENTE_MEDICO WHERE ID_EXPEDIENTE = @ID_EXPEDIENTE)
+    BEGIN
+        ;THROW 50008, 'El expediente indicado no existe.', 1;
+    END
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.VETERINARIO WHERE ID_VETERINARIO = @ID_VETERINARIO)
+    BEGIN
+        ;THROW 50009, 'El veterinario indicado no existe.', 1;
+    END
+
+    INSERT INTO dbo.ENMIENDA (ID_EXPEDIENTE, ID_VETERINARIO, NOTA_ADICIONAL, FECHA_ENMIENDA)
+    VALUES (@ID_EXPEDIENTE, @ID_VETERINARIO, @NOTA_ADICIONAL, SYSDATETIME());
+END
+GO
+
+/* ============================================================
+   SERVICIOS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_SERVICIOS
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_SERVICIO, NOMBRE_SERVICIO, CATEGORIA, DESCRIPCION_DE_SERVICIO, PRECIO, ESTADO
+    FROM dbo.SERVICIO
+    ORDER BY ID_SERVICIO;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_SERVICIO
+    @NOMBRE       NVARCHAR(100),
+    @CATEGORIA    NVARCHAR(60) = NULL,
+    @DESCRIPCION  NVARCHAR(300) = NULL,
+    @PRECIO       DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @NOMBRE IS NULL OR LTRIM(RTRIM(@NOMBRE)) = ''
+    BEGIN
+        ;THROW 50028, 'El nombre del servicio es obligatorio.', 1;
+    END
+
+    IF @PRECIO IS NULL OR @PRECIO < 0
+    BEGIN
+        ;THROW 50010, 'El precio no puede ser negativo.', 1;
+    END
+
+    INSERT INTO dbo.SERVICIO (NOMBRE_SERVICIO, CATEGORIA, DESCRIPCION_DE_SERVICIO, PRECIO, ESTADO)
+    VALUES (@NOMBRE, @CATEGORIA, @DESCRIPCION, @PRECIO, N'Activo');
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_SERVICIO
+    @ID           INT,
+    @NOMBRE       NVARCHAR(100),
+    @CATEGORIA    NVARCHAR(60) = NULL,
+    @DESCRIPCION  NVARCHAR(300) = NULL,
+    @PRECIO       DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.SERVICIO WHERE ID_SERVICIO = @ID)
+    BEGIN
+        ;THROW 50027, 'El servicio indicado no existe.', 1;
+    END
+
+    IF @NOMBRE IS NULL OR LTRIM(RTRIM(@NOMBRE)) = ''
+    BEGIN
+        ;THROW 50028, 'El nombre del servicio es obligatorio.', 1;
+    END
+
+    IF @PRECIO IS NULL OR @PRECIO < 0
+    BEGIN
+        ;THROW 50010, 'El precio no puede ser negativo.', 1;
+    END
+
+    UPDATE dbo.SERVICIO
+    SET NOMBRE_SERVICIO         = @NOMBRE,
+        CATEGORIA               = @CATEGORIA,
+        DESCRIPCION_DE_SERVICIO = @DESCRIPCION,
+        PRECIO                  = @PRECIO
+    WHERE ID_SERVICIO = @ID;
+END
+GO
+
+/* ============================================================
+   FACTURAS Y DETALLE
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_FACTURA
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT f.ID_FACTURA,
+           f.NUMERO_FACTURA,
+           f.ID_CITA,
+           f.ID_CLIENTE,
+           cl.NOMBRE_COMPLETO AS NOMBRE_CLIENTE,
+           f.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           f.ID_PACIENTE,
+           p.NOMBRE AS NOMBRE_PACIENTE,
+           p.ESPECIE,
+           p.RAZA,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           c.FECHA_HORA AS FECHA_HORA_CITA,
+           f.TICKET_IMPRESO,
+           f.FECHA_EMISION,
+           f.SUBTOTAL,
+           f.IMPUESTOS,
+           f.TOTAL_PAGAR,
+           f.METODO_PAGO,
+           f.ESTADO_FACTURA
+    FROM dbo.FACTURA f
+    INNER JOIN dbo.CITA c ON c.ID_CITAS = f.ID_CITA
+    INNER JOIN dbo.CLIENTE cl ON cl.ID_CLIENTE = f.ID_CLIENTE
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = f.ID_SUCURSAL
+    INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = f.ID_PACIENTE
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = c.ID_VETERINARIO
+    ORDER BY f.ID_FACTURA DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_OBTENER_FACTURA
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT f.ID_FACTURA,
+           f.NUMERO_FACTURA,
+           f.ID_CITA,
+           f.ID_CLIENTE,
+           cl.NOMBRE_COMPLETO AS NOMBRE_CLIENTE,
+           f.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           f.ID_PACIENTE,
+           p.NOMBRE AS NOMBRE_PACIENTE,
+           p.ESPECIE,
+           p.RAZA,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           c.FECHA_HORA AS FECHA_HORA_CITA,
+           f.TICKET_IMPRESO,
+           f.FECHA_EMISION,
+           f.SUBTOTAL,
+           f.IMPUESTOS,
+           f.TOTAL_PAGAR,
+           f.METODO_PAGO,
+           f.ESTADO_FACTURA
+    FROM dbo.FACTURA f
+    INNER JOIN dbo.CITA c ON c.ID_CITAS = f.ID_CITA
+    INNER JOIN dbo.CLIENTE cl ON cl.ID_CLIENTE = f.ID_CLIENTE
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = f.ID_SUCURSAL
+    INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = f.ID_PACIENTE
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = c.ID_VETERINARIO
+    WHERE f.ID_FACTURA = @ID;
+END
+GO
+
+/*
+   Emision atomica: valida la cita, evita doble facturacion, toma el precio
+   vigente del servicio y calcula subtotal + IVA 15% + total.
+*/
+CREATE OR ALTER PROCEDURE dbo.SP_EMITIR_FACTURA
+    @ID_CITA        INT,
+    @METODO_PAGO    NVARCHAR(40) = NULL,
+    @ID_SERVICIO    INT = NULL,
+    @CANTIDAD       INT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    IF @CANTIDAD IS NULL OR @CANTIDAD <= 0
+    BEGIN
+        ;THROW 50034, 'La cantidad debe ser mayor que cero.', 1;
+    END
+
+    DECLARE @ID_FACTURA   INT;
+    DECLARE @ID_CLIENTE   INT;
+    DECLARE @ID_SUCURSAL  INT;
+    DECLARE @ID_PACIENTE  INT;
+    DECLARE @ID_SERVICIO_CITA INT;
+    DECLARE @ESTADO_CITA  NVARCHAR(20);
+    DECLARE @ID_SERVICIO_FACTURA INT;
+    DECLARE @PRECIO       DECIMAL(10,2);
+    DECLARE @SUBTOTAL     DECIMAL(10,2);
+    DECLARE @IMPUESTOS    DECIMAL(10,2);
+    DECLARE @TOTAL        DECIMAL(10,2);
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        SELECT @ID_CLIENTE = p.ID_CLIENTE,
+               @ID_SUCURSAL = c.ID_SUCURSAL,
+               @ID_PACIENTE = c.ID_PACIENTE,
+               @ID_SERVICIO_CITA = c.ID_SERVICIO,
+               @ESTADO_CITA = c.ESTADO_CITA
+        FROM dbo.CITA c WITH (UPDLOCK, HOLDLOCK)
+        INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = c.ID_PACIENTE
+        WHERE c.ID_CITAS = @ID_CITA;
+
+        IF @ID_CLIENTE IS NULL
+        BEGIN
+            ;THROW 50030, 'La cita indicada no existe.', 1;
+        END
+
+        IF @ESTADO_CITA = N'Cancelada'
+        BEGIN
+            ;THROW 50032, 'No se puede facturar una cita cancelada.', 1;
+        END
+
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.FACTURA WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID_CITA = @ID_CITA
+              AND ESTADO_FACTURA <> N'Anulada'
+        )
+        BEGIN
+            ;THROW 50031, 'La cita ya tiene una factura activa.', 1;
+        END
+
+        SET @ID_SERVICIO_FACTURA = COALESCE(@ID_SERVICIO, @ID_SERVICIO_CITA);
+
+        SELECT @PRECIO = PRECIO
+        FROM dbo.SERVICIO
+        WHERE ID_SERVICIO = @ID_SERVICIO_FACTURA
+          AND ESTADO = N'Activo';
+
+        IF @PRECIO IS NULL
+        BEGIN
+            ;THROW 50033, 'El servicio indicado no existe o esta inactivo.', 1;
+        END
+
+        SET @SUBTOTAL = CAST(@PRECIO * @CANTIDAD AS DECIMAL(10,2));
+        SET @IMPUESTOS = CAST(ROUND(@SUBTOTAL * 0.15, 2) AS DECIMAL(10,2));
+        SET @TOTAL = @SUBTOTAL + @IMPUESTOS;
+
+        INSERT INTO dbo.FACTURA
+            (ID_CITA, ID_CLIENTE, ID_SUCURSAL, ID_PACIENTE, NUMERO_FACTURA,
+             TICKET_IMPRESO, FECHA_EMISION, SUBTOTAL, IMPUESTOS, TOTAL_PAGAR,
+             METODO_PAGO, ESTADO_FACTURA)
+        VALUES
+            (@ID_CITA, @ID_CLIENTE, @ID_SUCURSAL, @ID_PACIENTE, NULL,
+             0, SYSDATETIME(), @SUBTOTAL, @IMPUESTOS, @TOTAL,
+             @METODO_PAGO, N'Emitida');
+
+        SET @ID_FACTURA = CAST(SCOPE_IDENTITY() AS INT);
+
+        UPDATE dbo.FACTURA
+        SET NUMERO_FACTURA = N'FAC-'
+            + CONVERT(NVARCHAR(8), SYSDATETIME(), 112)
+            + N'-'
+            + RIGHT(N'0000' + CONVERT(NVARCHAR(10), @ID_FACTURA), 4)
+        WHERE ID_FACTURA = @ID_FACTURA;
+
+        INSERT INTO dbo.DETALLE_FACTURA
+            (ID_FACTURA, ID_SERVICIO, CANTIDAD, PRECIO_UNITARIO)
+        VALUES
+            (@ID_FACTURA, @ID_SERVICIO_FACTURA, @CANTIDAD, @PRECIO);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+
+    SELECT f.ID_FACTURA,
+           f.NUMERO_FACTURA,
+           f.ID_CITA,
+           f.ID_CLIENTE,
+           cl.NOMBRE_COMPLETO AS NOMBRE_CLIENTE,
+           f.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           f.ID_PACIENTE,
+           p.NOMBRE AS NOMBRE_PACIENTE,
+           p.ESPECIE,
+           p.RAZA,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           c.FECHA_HORA AS FECHA_HORA_CITA,
+           f.TICKET_IMPRESO,
+           f.FECHA_EMISION,
+           f.SUBTOTAL,
+           f.IMPUESTOS,
+           f.TOTAL_PAGAR,
+           f.METODO_PAGO,
+           f.ESTADO_FACTURA
+    FROM dbo.FACTURA f
+    INNER JOIN dbo.CITA c ON c.ID_CITAS = f.ID_CITA
+    INNER JOIN dbo.CLIENTE cl ON cl.ID_CLIENTE = f.ID_CLIENTE
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = f.ID_SUCURSAL
+    INNER JOIN dbo.PACIENTE p ON p.ID_PACIENTE = f.ID_PACIENTE
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = c.ID_VETERINARIO
+    WHERE f.ID_FACTURA = @ID_FACTURA;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ANULAR_FACTURA
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.FACTURA
+    SET ESTADO_FACTURA = N'Anulada'
+    WHERE ID_FACTURA = @ID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_DETALLE_POR_FACTURA
+    @ID_FACTURA INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT df.ID_FACTURA,
+           f.FECHA_EMISION,
+           c.NOMBRE_COMPLETO,
+           df.ID_SERVICIO,
+           sv.NOMBRE_SERVICIO,
+           df.CANTIDAD,
+           df.PRECIO_UNITARIO,
+           df.SUBTOTAL_LINEA,
+           f.ESTADO_FACTURA
+    FROM dbo.DETALLE_FACTURA df
+    INNER JOIN dbo.FACTURA f ON f.ID_FACTURA = df.ID_FACTURA
+    INNER JOIN dbo.CLIENTE c ON c.ID_CLIENTE = f.ID_CLIENTE
+    INNER JOIN dbo.SERVICIO sv ON sv.ID_SERVICIO = df.ID_SERVICIO
+    WHERE (@ID_FACTURA IS NULL OR df.ID_FACTURA = @ID_FACTURA)
+    ORDER BY df.ID_FACTURA DESC, df.ID_DETALLE;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVA_DETALLE_FACTURA
+    @ID_FACTURA   INT,
+    @ID_SERVICIO  INT,
+    @CANTIDAD     INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @CANTIDAD IS NULL OR @CANTIDAD <= 0
+    BEGIN
+        ;THROW 50013, 'La cantidad debe ser mayor que cero.', 1;
+    END
+
+    IF EXISTS (SELECT 1 FROM dbo.FACTURA WHERE ID_FACTURA = @ID_FACTURA AND ESTADO_FACTURA = N'Anulada')
+    BEGIN
+        ;THROW 50014, 'No se pueden agregar lineas a una factura anulada.', 1;
+    END
+
+    DECLARE @PRECIO DECIMAL(10,2) =
+    (
+        SELECT PRECIO
+        FROM dbo.SERVICIO
+        WHERE ID_SERVICIO = @ID_SERVICIO
+          AND ESTADO = N'Activo'
+    );
+
+    IF @PRECIO IS NULL
+    BEGIN
+        ;THROW 50015, 'El servicio indicado no existe o esta inactivo.', 1;
+    END
+
+    INSERT INTO dbo.DETALLE_FACTURA (ID_FACTURA, ID_SERVICIO, CANTIDAD, PRECIO_UNITARIO)
+    VALUES (@ID_FACTURA, @ID_SERVICIO, @CANTIDAD, @PRECIO);
+END
+GO
+
+/* ============================================================
+   GUARDIAS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_GUARDIA
+    @ID_SUCURSAL INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT t.ID_TURNO,
+           t.ID_VETERINARIO,
+           v.NOMBRE_COMPLETO AS NOMBRE_VETERINARIO,
+           v.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           t.FECHA,
+           t.HORA_INICIO,
+           t.HORA_FIN,
+           t.ESTADO
+    FROM dbo.TURNO_GUARDIA t
+    INNER JOIN dbo.VETERINARIO v ON v.ID_VETERINARIO = t.ID_VETERINARIO
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = v.ID_SUCURSAL
+    WHERE (@ID_SUCURSAL IS NULL OR v.ID_SUCURSAL = @ID_SUCURSAL)
+    ORDER BY t.FECHA, t.HORA_INICIO, v.NOMBRE_COMPLETO;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVA_GUARDIA
+    @ID_VETERINARIO  INT,
+    @FECHA           DATE,
+    @HORA_INICIO     TIME(0),
+    @HORA_FIN        TIME(0)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.VETERINARIO WHERE ID_VETERINARIO = @ID_VETERINARIO)
+    BEGIN
+        ;THROW 50016, 'El veterinario indicado no existe.', 1;
+    END
+
+    IF @HORA_FIN <= @HORA_INICIO
+    BEGIN
+        ;THROW 50017, 'La hora de fin debe ser mayor que la hora de inicio.', 1;
+    END
+
+    INSERT INTO dbo.TURNO_GUARDIA (ID_VETERINARIO, FECHA, HORA_INICIO, HORA_FIN, ESTADO)
+    VALUES (@ID_VETERINARIO, @FECHA, @HORA_INICIO, @HORA_FIN, N'Activo');
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_GUARDIA
+    @ID              INT,
+    @ID_VETERINARIO  INT,
+    @FECHA           DATE,
+    @HORA_INICIO     TIME(0),
+    @HORA_FIN        TIME(0)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.TURNO_GUARDIA
+    SET ID_VETERINARIO = @ID_VETERINARIO,
+        FECHA          = @FECHA,
+        HORA_INICIO    = @HORA_INICIO,
+        HORA_FIN       = @HORA_FIN
+    WHERE ID_TURNO = @ID;
+END
+GO
+
+/* ============================================================
+   ROLES
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_ROLES
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_ROL, NOMBRE_ROL
+    FROM dbo.ROL
+    ORDER BY ID_ROL;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_ROL
+    @NUEVO_ROL NVARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM dbo.ROL WHERE NOMBRE_ROL = @NUEVO_ROL)
+    BEGIN
+        ;THROW 50018, 'Ese rol ya existe.', 1;
+    END
+
+    INSERT INTO dbo.ROL (NOMBRE_ROL) VALUES (@NUEVO_ROL);
+END
+GO
+
+/* ============================================================
+   SUCURSALES
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_SUCURSAL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_SUCURSAL, NOMBRE_SUCURSAL, DIRECCION, CIUDAD, TELEFONO, ESTADO
+    FROM dbo.SUCURSAL
+    ORDER BY ID_SUCURSAL;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVA_SUCURSAL
+    @NOMBRE_SUCURSAL NVARCHAR(100),
+    @DIRECCION       NVARCHAR(200) = NULL,
+    @CIUDAD          NVARCHAR(80) = NULL,
+    @TELEFONO        NVARCHAR(30) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.SUCURSAL (NOMBRE_SUCURSAL, DIRECCION, CIUDAD, TELEFONO, ESTADO)
+    VALUES (@NOMBRE_SUCURSAL, @DIRECCION, @CIUDAD, @TELEFONO, N'Activa');
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_SUCURSAL
+    @ID               INT,
+    @NOMBRE_SUCURSAL  NVARCHAR(100),
+    @DIRECCION        NVARCHAR(200) = NULL,
+    @CIUDAD           NVARCHAR(80) = NULL,
+    @TELEFONO         NVARCHAR(30) = NULL,
+    @ESTADO           NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.SUCURSAL
+    SET NOMBRE_SUCURSAL = @NOMBRE_SUCURSAL,
+        DIRECCION       = @DIRECCION,
+        CIUDAD          = @CIUDAD,
+        TELEFONO        = @TELEFONO,
+        ESTADO          = COALESCE(@ESTADO, ESTADO)
+    WHERE ID_SUCURSAL = @ID;
+END
+GO
+
+/* ============================================================
+   USUARIOS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_USUARIOS
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_USUARIO, ID_ROL, ID_SUCURSAL, NOMBRE_USUARIO, PASSWORD_HASH, ESTADO
+    FROM dbo.USUARIO
+    ORDER BY ID_USUARIO;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_USUARIO
+    @ID_ROL          INT,
+    @ID_SUCURSAL     INT,
+    @NOMBRE_USUARIO  NVARCHAR(80),
+    @PASSWORD_HASH   NVARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM dbo.USUARIO WHERE NOMBRE_USUARIO = @NOMBRE_USUARIO)
+    BEGIN
+        ;THROW 50019, 'Ese nombre de usuario ya existe.', 1;
+    END
+
+    INSERT INTO dbo.USUARIO (ID_ROL, ID_SUCURSAL, NOMBRE_USUARIO, PASSWORD_HASH, ESTADO)
+    VALUES (@ID_ROL, @ID_SUCURSAL, @NOMBRE_USUARIO, @PASSWORD_HASH, N'Activo');
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_USUARIO
+    @ID              INT,
+    @ID_ROL          INT,
+    @ID_SUCURSAL     INT,
+    @NOMBRE_USUARIO  NVARCHAR(80),
+    @PASSWORD_HASH   NVARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.USUARIO
+    SET ID_ROL         = @ID_ROL,
+        ID_SUCURSAL    = @ID_SUCURSAL,
+        NOMBRE_USUARIO = @NOMBRE_USUARIO,
+        PASSWORD_HASH  = @PASSWORD_HASH
+    WHERE ID_USUARIO = @ID;
+END
+GO
+
+/* ============================================================
+   VETERINARIOS
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_VETERINARIO
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT v.ID_VETERINARIO,
+           v.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           v.ID_USUARIO,
+           v.NOMBRE_COMPLETO,
+           v.AREA,
+           v.ESPECIALIDAD,
+           v.CV_DESCRIPCION,
+           v.FOTO_URL,
+           v.TELEFONO,
+           v.ESTADO
+    FROM dbo.VETERINARIO v
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = v.ID_SUCURSAL
+    ORDER BY v.ID_SUCURSAL, v.NOMBRE_COMPLETO;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_OBTENER_VETERINARIO_POR_USUARIO
+    @ID_USUARIO INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (1)
+           v.ID_VETERINARIO,
+           v.ID_SUCURSAL,
+           s.NOMBRE_SUCURSAL,
+           v.ID_USUARIO,
+           v.NOMBRE_COMPLETO,
+           v.AREA,
+           v.ESPECIALIDAD,
+           v.CV_DESCRIPCION,
+           v.FOTO_URL,
+           v.TELEFONO,
+           v.ESTADO
+    FROM dbo.VETERINARIO v
+    INNER JOIN dbo.SUCURSAL s ON s.ID_SUCURSAL = v.ID_SUCURSAL
+    WHERE v.ID_USUARIO = @ID_USUARIO
+      AND v.ESTADO = N'Activo';
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_EDITAR_VETERINARIO
+    @ID               INT,
+    @NOMBRE_COMPLETO  NVARCHAR(150),
+    @AREA             NVARCHAR(80) = NULL,
+    @ESPECIALIDAD     NVARCHAR(100) = NULL,
+    @CV_DESCRIPCION   NVARCHAR(MAX) = NULL,
+    @FOTO_URL         NVARCHAR(500) = NULL,
+    @TELEFONO         NVARCHAR(30) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.VETERINARIO
+    SET NOMBRE_COMPLETO = @NOMBRE_COMPLETO,
+        AREA            = @AREA,
+        ESPECIALIDAD    = @ESPECIALIDAD,
+        CV_DESCRIPCION  = @CV_DESCRIPCION,
+        FOTO_URL        = @FOTO_URL,
+        TELEFONO        = @TELEFONO
+    WHERE ID_VETERINARIO = @ID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_ELIMINAR_VETERINARIO
+    @ID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Borrado logico para no romper citas ni expedientes historicos.
+    UPDATE dbo.VETERINARIO
+    SET ESTADO = N'Inactivo'
+    WHERE ID_VETERINARIO = @ID;
+END
+GO
+
+/* ============================================================
+   MENSAJES SOCIALES / WHATSAPP
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE dbo.SP_LISTAR_MENSAJE_SOCIAL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT ID_MENSAJE, CANAL, REMITENTE, TEXTO, FECHA_RECEPCION, ESTADO, ID_CITA
+    FROM dbo.MENSAJE_SOCIAL
+    ORDER BY FECHA_RECEPCION DESC, ID_MENSAJE DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_NUEVO_MENSAJE_SOCIAL
+    @CANAL     NVARCHAR(40),
+    @REMITENTE NVARCHAR(120),
+    @TEXTO     NVARCHAR(MAX),
+    @FECHA     DATETIME2(0),
+    @ESTADO    NVARCHAR(30),
+    @ID_CITA   INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.MENSAJE_SOCIAL (CANAL, REMITENTE, TEXTO, FECHA_RECEPCION, ESTADO, ID_CITA)
+    VALUES (@CANAL, @REMITENTE, @TEXTO, @FECHA, @ESTADO, @ID_CITA);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_MARCAR_MENSAJE_ATENDIDO
+    @ID      INT,
+    @ID_CITA INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.MENSAJE_SOCIAL
+    SET ESTADO = N'Atendido',
+        ID_CITA = @ID_CITA
+    WHERE ID_MENSAJE = @ID;
+END
+GO
+
+PRINT N'Procedimientos almacenados aplicados correctamente.';
+GO
